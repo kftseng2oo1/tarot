@@ -4361,7 +4361,7 @@ async function getAI(type) {
     // 串流中先顯示一個暫時區塊，字一段段出來
     let streamEl = null, renderStream = null;
     const raw = await callClaude({
-      model: 'claude-haiku-4-5',
+      model: 'claude-haiku-5-5',
       max_tokens: type === 'daily' ? 800 : (SPREADS[S.selectedSpread]?.count >= 10 ? 3200 : 2000),
       system: AI_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: prompt }],
@@ -4684,7 +4684,7 @@ async function sendFollowup(type) {
   const renderFu = makeStreamRenderer(document.getElementById(loadId));
   try {
     const answer = await callClaude({
-      model: 'claude-haiku-4-5',
+      model: 'claude-haiku-5-5',
       max_tokens: 400,
       system: AI_SYSTEM_PROMPT,
       messages,
