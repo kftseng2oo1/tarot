@@ -877,7 +877,7 @@ if(LITE)document.documentElement.classList.add('lite');
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.7</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.8</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -2298,9 +2298,11 @@ class NumberPatternAnalyzer {
   }
 }
 
+const TOPIC_MIN_CONFIDENCE = 45;   // 牌面自動判定低於此信心度就用「綜合」，不硬猜
 class TopicDetector {
-  constructor(cards) {
+  constructor(cards, spreadKey = S.selectedSpread) {
     this.cards = cards;
+    this.spreadKey = spreadKey;
   }
 
   detect() {
@@ -2343,11 +2345,17 @@ class TopicDetector {
     const detected = top[0];
     const confidence = Math.round(top[1] / (this.cards.length * 2) * 100);
 
+    // 6. 關係牌陣問的就是感情；其他牌陣信心不足時不硬猜
+    let reason = 'cards';
+    if (this.spreadKey === 'relationship') { forced = null; reason = 'spread'; }
+    else if (!forced && confidence < TOPIC_MIN_CONFIDENCE) reason = 'low';
+
     return {
       detected,
       forced,
       forceCard,
-      final: forced || detected,
+      reason,
+      final: reason === 'spread' ? 'love' : reason === 'low' ? 'general' : (forced || detected),
       confidence: Math.min(confidence, 99),
       scores: score,
     };
@@ -2974,9 +2982,9 @@ function renderDetectNotice(result, userOverrode, qResult, sourceLabel) {
       <div class="dn-icon">🔍</div>
       <div class="dn-body">
         <div class="dn-title suggested">牌陣主題自動偵測</div>
-        <div class="dn-text">根據元素與牌義分析，建議類別：
+        <div class="dn-text">${result.reason === 'spread' ? '關係牌陣預設類別：' : result.reason === 'low' ? '牌面主題不明顯，建議類別：' : '根據元素與牌義分析，建議類別：'}
           <strong style="color:${wxInfo.color||'var(--gold)'};">${catInfo.icon} ${catInfo.label}</strong>
-          <span style="font-size:11px;color:${confColor};margin-left:6px;">信心度 ${result.confidence}%</span>
+          ${result.reason === 'cards' ? `<span style="font-size:11px;color:${confColor};margin-left:6px;">信心度 ${result.confidence}%</span>` : ''}
           ${userOverrode ? '<br>（您已手動選擇其他類別）' : '，已自動套用。'}
         </div>
         ${overrideNote}
