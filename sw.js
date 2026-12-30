@@ -2,7 +2,7 @@
 // Strategy: Network-First (HTML，離線時用快取/離線頁) + Cache-First (assets)
 // 更新 index.html 後請把 CACHE_NAME 的版本號 +1
 
-const CACHE_NAME = 'ai秘境塔羅-v17';
+const CACHE_NAME = 'ai秘境塔羅-v18';
 // 牌面圖另存一個快取：App 更新時不刪，不必重新下載
 // 全部牌面共約 11 MB，只下載使用者選用的牌面（由 index.html 的 cacheDeck() 觸發）
 const CARD_CACHE = 'ai秘境塔羅-cards-v1';

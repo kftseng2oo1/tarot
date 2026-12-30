@@ -877,7 +877,7 @@ if(LITE)document.documentElement.classList.add('lite');
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.6</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.7</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -4422,6 +4422,9 @@ function apiErr(status, data, rawText) {
   return new Error(m || `HTTP ${status}${rawText ? '\n' + rawText.slice(0,120) : ''}`);
 }
 
+// 最近一次回覆的結束原因：end_turn＝寫完；max_tokens＝到達長度上限；cut＝連線中斷
+let aiStop = 'cut';
+
 // 解析 Anthropic SSE 文字，回傳累積的文字（容錯：不完整的行留到下次）
 function parseSSEChunk(buf, onDelta) {
   const lines = buf.split('\n');
@@ -4433,6 +4436,7 @@ function parseSSEChunk(buf, onDelta) {
     if (!payload || payload === '[DONE]') continue;
     let ev; try { ev = JSON.parse(payload); } catch (e) { continue; }
     if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') onDelta(ev.delta.text);
+    else if (ev.type === 'message_delta' && ev.delta?.stop_reason) aiStop = ev.delta.stop_reason;
     else if (ev.type === 'error') throw new Error(ev.error?.message || 'AI 串流錯誤');
   }
   return rest;
@@ -4450,16 +4454,18 @@ async function callClaudeOnce(body) {
   if (!res.ok || data.error) throw apiErr(res.status, data, '');
   const text = (data.content || []).filter(b => b.type === 'text' || b.text).map(b => b.text).join('');
   if (!text) throw new Error('AI 回傳空白內容，請重試');
+  aiStop = data.stop_reason || 'end_turn';
   return text;
 }
 
 /**
- * callClaude(body, onText)
+ * requestClaude(body, onText)：單次呼叫
  *  - 先以 stream:true 呼叫；Worker 若直接轉發 SSE，邊收邊呼叫 onText(目前全文)
  *  - Worker 若把整段 SSE 一次回傳，也能解析
  *  - Worker 若回傳 JSON 或串流失敗（非 401/429），自動改用一般模式重試一次
  */
-async function callClaude(body, onText) {
+async function requestClaude(body, onText) {
+  aiStop = 'cut';
   // Worker 不支援串流時記住 24 小時，避免每次開 App 都浪費一次呼叫
   if (S.noStream === undefined) {
     const t = +localStorage.getItem('tarot_nostream_at') || 0;
@@ -4508,16 +4514,35 @@ async function callClaude(body, onText) {
     if (data.error) throw new Error(data.error.message || 'error');
     const text = (data.content || []).map(b => b.text || '').join('');
     if (!text) throw new Error('空白');
+    aiStop = data.stop_reason || 'end_turn';
     onText?.(text);
     return text;
   } catch (e) {
     if (e.fatal) throw e;
-    if (full) throw new Error('連線中斷，請重試');   // 已經顯示一半就不要重送
+    if (full) { aiStop = 'cut'; return full; }   // 已經顯示一半：交給 callClaude 接續
     console.warn('[stream] 改用一般模式：', e.message);
     S.noStream = true;
     try { localStorage.setItem('tarot_nostream_at', String(Date.now())); } catch (_) {}
     const t = await callClaudeOnce(body); onText?.(t); return t;
   }
+}
+
+// 呼叫 AI，沒寫完（到達長度上限或連線中斷）就自動接著寫，最多接 2 次
+async function callClaude(body, onText) {
+  let full = await requestClaude(body, onText);
+  for (let i = 0; i < 2 && (aiStop === 'max_tokens' || aiStop === 'cut'); i++) {
+    const sofar = full;
+    try {
+      const more = await requestClaude({ ...body, messages: [
+        ...body.messages,
+        { role: 'assistant', content: sofar },
+        { role: 'user', content: '你的回覆在中途被截斷了。請從最後一個字之後直接接續寫完，不要重複已寫的內容，不要重寫標題，也不要加任何開場說明。' },
+      ] }, t => onText?.(sofar + t));
+      full = sofar + more;
+    } catch (e) { console.warn('[AI 接續失敗]', e.message); aiStop = 'cut'; break; }
+  }
+  if (aiStop === 'max_tokens' || aiStop === 'cut') full += '\n\n（解讀沒有完整收到，請按「重新解讀」再試一次。）';
+  return full;
 }
 
 // 串流顯示時節流：每個畫格最多重繪一次
@@ -4581,7 +4606,7 @@ async function getAI(type) {
     let streamEl = null, renderStream = null;
     const raw = await callClaude({
       model: 'claude-haiku-5-5',
-      max_tokens: type === 'daily' ? 800 : (SPREADS[S.selectedSpread]?.count >= 10 ? 3200 : 2000),
+      max_tokens: type === 'daily' ? 4000 : 8000,   // 模型的思考也計入額度，要留足空間；實際長度由提示詞控制
       system: AI_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: prompt }],
     }, text => {
@@ -4905,7 +4930,7 @@ async function sendFollowup(type) {
   try {
     const answer = await callClaude({
       model: 'claude-haiku-5-5',
-      max_tokens: 400,
+      max_tokens: 3000,
       system: AI_SYSTEM_PROMPT,
       messages,
     }, renderFu);
