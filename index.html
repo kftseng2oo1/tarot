@@ -877,7 +877,7 @@ if(LITE)document.documentElement.classList.add('lite');
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.4</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.5</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -3421,7 +3421,7 @@ function getDeck(){
   return 'mix';
 }
 let curDeck = getDeck();
-function deckFile(name, k = curDeck){ return (k === 'mix' && +name >= 22 ? 'cards/mix/' : DECKS[k].dir) + name + '.webp' + (k === 'oil' && +name >= 22 ? '?v=2' : ''); }   // 小牌換過圖，加版本號避開舊快取
+function deckFile(name, k = curDeck){ return (k === 'mix' && +name >= 22 ? 'cards/mix/' : DECKS[k].dir) + name + '.webp' + (k === 'oil' && +name >= 22 ? '?v=3' : ''); }   // 小牌換過圖，加版本號避開舊快取
 function cardSrc(c){ const id = cardId(c); return id == null ? '' : deckFile(String(id).padStart(2,'0')); }
 function applyDeck(){
   const root = document.documentElement;
@@ -3444,7 +3444,7 @@ function setDeck(k){
 async function cacheDeck(){
   const sw = navigator.serviceWorker;
   if (!sw || LITE) return;
-  const k = curDeck, flag = 'tarot_deck_cached_v2_' + k + (k === 'oil' ? '_2' : ''), tryKey = 'tarot_deck_try_' + k;
+  const k = curDeck, flag = 'tarot_deck_cached_v2_' + k + (k === 'oil' ? '_3' : ''), tryKey = 'tarot_deck_try_' + k;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   try {
     if (localStorage.getItem(flag)) return;
