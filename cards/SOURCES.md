@@ -83,3 +83,8 @@ Pamela Colman Smith 繪，Rider–Waite–Smith「Pam-A」版（1910），Wikime
 | 75.webp | 星幣騎士 Knight of Pentacles | https://commons.wikimedia.org/wiki/File:Pents12.jpg |
 | 76.webp | 星幣王后 Queen of Pentacles | https://commons.wikimedia.org/wiki/File:Pents13.jpg |
 | 77.webp | 星幣國王 King of Pentacles | https://commons.wikimedia.org/wiki/File:Pents14.jpg |
+
+## 星光油畫 `oil/`、藍金線稿 `line/`
+
+`oil/00.webp`～`77.webp`、`line/00.webp`～`77.webp` 與各自的 `back.webp`（牌背）：
+大阿爾克那與油畫版王牌由 AI 生成，其餘小牌與線稿牌背以程式繪製；構圖與象徵參考 1909 年傳統塔羅。編號與 `DB` 的 `id` 相同。

@@ -757,6 +757,38 @@ border:1px solid rgba(201,168,76,.22);border-radius:10px;padding:16px 18px;margi
 .oracle-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.3em;text-transform:uppercase;
 color:var(--gold);opacity:.55;margin-bottom:8px;}
 .oracle-txt{font-size:15px;line-height:1.88;color:var(--cream);opacity:.88;font-style:italic;}
+/* ═══ 牌面風格（油畫／線稿為 2:3，經典為 3:5） ═══ */
+.deck-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:0 0 20px;}
+.deck-pick span{font-size:15px;color:var(--silver);width:100%;text-align:center;}
+.deck-b{min-height:44px;padding:8px 14px;border-radius:22px;font-size:16px;cursor:pointer;font-family:inherit;
+border:1px solid rgba(201,168,76,.3);background:none;color:var(--silver);}
+.deck-b.on{background:rgba(201,168,76,.18);border-color:var(--gold);color:var(--gold-light);}
+html:not([data-deck=classic]) .tc{width:180px;height:270px;}
+html:not([data-deck=classic]) .sc{width:96px;height:144px;}
+html:not([data-deck=classic]) .cc-card{width:66px;height:99px;}
+html:not([data-deck=classic]) .si-img{width:36px;height:54px;}
+html:not([data-deck=classic]) .sum-img{width:80px;height:120px;}
+html:not([data-deck=classic]) .lc-img{width:84px;height:126px;}
+html:not([data-deck=classic]) .md-img{width:210px;height:315px;}
+html:not([data-deck=classic]) .cb{background:var(--deck-back) center/cover;}
+html:not([data-deck=classic]) .cb>*{display:none;}
+@media(max-width:380px){html:not([data-deck=classic]) .cc-card{width:58px;height:87px;}}
+/* 混搭：經典小牌（3:5）放進 2:3 牌框，深藍襯底＋金線，不裁切原圖 */
+.card-img.mat{box-sizing:border-box;object-fit:contain;padding:4%;background:#0f1c36;border:1px solid rgba(214,184,122,.75);}
+.deck-pick{max-width:340px;margin-left:auto;margin-right:auto;}
+.deck-b{flex:1 1 calc(50% - 8px);}
+/* 當代訊號與提問 */
+.mod-box{margin-top:16px;padding:14px 16px;border-left:3px solid var(--gold);border-radius:8px;background:rgba(201,168,76,.08);text-align:left;}
+.mod-h{font-size:15px;color:var(--gold-light);letter-spacing:.08em;margin-bottom:4px;}
+.mod-t{font-size:18px;line-height:1.75;color:var(--cream);}
+.mod-t+.mod-h{margin-top:12px;}
+/* 解讀內文放大 */
+.it,.si-text,.md-txt,.ai-resp-body,.sy-b{font-size:18px;line-height:1.8;opacity:.95;}
+.si-title{font-size:17px;}
+.si-pos{font-size:15px;}
+.md-st{font-size:14px;}
+.lc-name{font-size:16px;}
+.si-body.open{max-height:1400px;}
 </style>
 
 <!-- PWA Meta — auto-injected by PWA 打包神器 -->
@@ -795,8 +827,9 @@ color:var(--gold);opacity:.55;margin-bottom:8px;}
     <div class="md-name" id="mName"></div>
     <div class="md-sub" id="mSub"></div>
     <div class="md-kw" id="mKw"></div>
-    <div class="md-st">正位牌意</div><div class="md-txt" id="mUp"></div>
-    <div class="md-st">逆位牌意</div><div class="md-txt" id="mRev"></div>
+    <div class="md-st">正位牌意</div><div class="md-txt" id="mUp"></div><div id="mModUp"></div>
+    <div class="md-st">逆位牌意</div><div class="md-txt" id="mRev"></div><div id="mModRev"></div>
+    <div class="md-st">想一想</div><div class="md-txt" id="mAsk"></div>
     <div class="md-st">象徵解析</div><div class="md-txt" id="mSym"></div>
     <div class="md-st">元素・行星</div><div class="md-txt" id="mElem"></div>
   </div>
@@ -828,7 +861,7 @@ color:var(--gold);opacity:.55;margin-bottom:8px;}
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v3</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -907,6 +940,7 @@ color:var(--gold);opacity:.55;margin-bottom:8px;}
         <div class="crystal-base"></div>
         <div class="crystal-hint" id="crystalHint">✦ 撥動水晶球感應今日能量 ✦</div>
       </div>
+      <div class="deck-pick"></div>
       <div class="card-stage">
         <div class="tc" id="dailyCard" onclick="flipDailyCard()">
           <div class="cb"><div class="cb-pat"></div><div class="cb-sym">☽</div><div class="cb-txt">ARCANA</div></div>
@@ -924,6 +958,7 @@ color:var(--gold);opacity:.55;margin-bottom:8px;}
         <div class="ipos" id="dInterpPos"></div>
         <div class="kw-wrap" id="dInterpKw"></div>
         <div class="it" id="dInterpTxt"></div>
+        <div id="dModern"></div>
         <div class="iadv" id="dInterpAdv"></div>
       </div>
       <div id="dailyAnalysisArea"></div>
@@ -978,6 +1013,7 @@ color:var(--gold);opacity:.55;margin-bottom:8px;}
     <div id="spreadSetup">
       <div class="sh" style="text-align:center;">選擇牌陣</div>
       <div class="sd" style="text-align:center;margin-bottom:20px;">選擇符合您問題深度的牌陣</div>
+      <div class="deck-pick"></div>
       <div class="spread-grid">
         <div class="sopt sel" onclick="selSpread('single',this)" id="so-single">
           <div class="sopt-icon">🌙</div><div class="sopt-name">單牌占卜</div>
@@ -1164,6 +1200,7 @@ color:var(--gold);opacity:.55;margin-bottom:8px;}
   <div class="screen" id="screen-library">
     <div class="sh" style="text-align:center;margin-bottom:6px;">牌義辭典</div>
     <div class="sd" style="text-align:center;">78張塔羅牌的完整解析</div>
+    <div class="deck-pick"></div>
     <input class="lib-search" type="text" id="libSearch" placeholder="搜尋牌名或關鍵詞…" oninput="renderLib()">
     <div class="card-filter">
       <button class="fb active" data-f="all" onclick="libFilter(this)">全部 (78)</button>
@@ -3066,6 +3103,8 @@ function buildEnrichedPrompt(type) {
 今日抽到：${c.name}（${c.reversed?'逆位':'正位'}）
 元素：${c.el}　行星：${c.pl}
 關鍵詞：${c.kw.join('、')}
+當代訊號：${MODERN[cardId(c)]?.[c.reversed?1:0]||''}
+反思提問：${MODERN[cardId(c)]?.[2]||''}（請在行動建議中自然呼應）
 ${cosmicCtx}
 ${baseReport}
 
@@ -3118,6 +3157,9 @@ ${catPrompt}
 
 【抽出牌卡】
 ${timelineCards}
+
+【各牌當代訊號（供參考，請融入整體敘事，勿逐條照抄）】
+${cards.map((c,i)=>`${sp.pos[i]||''}・${c.name}：${MODERN[cardId(c)]?.[c.reversed?1:0]||''}`).join('\n')}
 ${cardDialogue}
 
 ${baseReport}
@@ -3222,6 +3264,88 @@ const DB = [
 // SPREAD DEFINITIONS
 // ═══════════════════════════════════════════════════════════════
 // 牌位通用說明（問題類別沒有專屬說明時使用）
+// ── 當代訊號：[正位, 逆位, 提問]，索引 = DB 的 id ──
+const MODERN = [
+["此刻適合放下過度計算，帶著輕裝與開放心態踏出第一步。你不需要先看清整條路，只要確認腳下的第一步值得嘗試。","可能正被衝動推著走，或相反地過度猶豫而卡在原地。先檢查是否有忽略的基本風險，再重新調整步伐。","如果允許自己當一次新手，今天最想試著開始哪件小事？"],
+["你手邊已經具備啟動目標所需的核心資源與能力。把靈感、情感、思考與行動對齊，現在就是動手把想法變現的時刻。","容易出現「準備很多卻分散焦點」或能量卡住的狀況。先把多餘的分頁關掉，選一件最重要的事專注完成。","此刻桌上的四種資源（靈感、人際、邏輯、時間），哪一項最需要優先調動？"],
+["外部資訊越多，越需要安靜下來辨認內在真正的感受。暫時不必急著做決定，把問題放在心裡沉澱，答案會慢慢浮現。","可能過度依賴外界意見，或刻意忽視內心隱約的不安感。給自己十分鐘遠離螢幕，聽聽身體和情緒的真實回饋。","有哪些還沒說出口的細節，其實你心裡早已察覺到了？"],
+["這是一段適合照顧身心、培養長期專案與享受日常質感的時期。當你先把自己滋養好，好點子與好關係會自然向外生長。","可能把太多心力給了別人卻忽略自己，或陷入拖延與過度消費的舒適圈。先從恢復作息與環境整潔開始。","今天可以為自己做哪件小小的滋養行動，而不帶任何功利目的？"],
+["混亂需要清楚的架構來承接。現在適合建立規則、排定優先順序、談清楚合作邊界，讓長期目標穩穩落地。","當心變得過於僵化、控制慾太強，或相反地逃避應負的責任。檢視哪些規則是保護，哪些已經變成阻力。","哪一條清楚的原則或界線，能幫你立刻減少今天的內耗？"],
+["向成熟的方法論、前輩或經典框架借力，會比獨自摸索省下大量彎路。適合有系統地進修、遵循既有流程或尋求專業建議。","某個舊標準或他人的期待可能已經不再適合你。在保留核心價值的前提下，允許自己改寫新的做法。","目前最值得你深入讀透或請教的一套可靠框架是什麼？"],
+["無論在情感或合作上，這張牌都指向真誠的雙向選擇——在保持彼此獨立的前提下，對齊核心價值與共同方向。","可能正面臨價值觀拉扯、曖昧不明的期待，或為了討好而勉強妥協。誠實說出你在意的事，關係才有機會校準。","眼前這個選擇，是出於恐懼害怕錯過，還是出於內心真正的認同？"],
+["你正握有前進的方向盤。只要把拉扯你的兩種力量（例如理性與感性）納入同一個軌道，保持紀律就能快速推進。","可能出現方向分散、用力過猛或急躁失控的跡象。先停下來確認目的地，再重新加速。","接下來七天，只要專注推進哪一個目標，就會帶來最大的改變？"],
+["面對困難情緒或強勢情境，硬碰硬只會耗損能量。以溫和、穩定、不急不躁的耐心承接自己，才是真正的強大。","容易被自我懷疑、疲憊或壓抑的煩躁淹沒。先放低對自己的完美要求，允許情緒慢慢降溫。","此刻心裡那頭不安的「獅子」，真正需要的是一個建議，還是一點陪伴？"],
+["暫時退出熱鬧的社交與訊息流，是為了聽見自己真正的聲音。這段安靜的獨處會幫你整理出下一階段的羅盤。","過度封閉或習慣性逃避溝通，可能讓你錯過來自他人的善意與協助。整理好思緒後，記得重新打開一扇窗。","如果今晚留給自己一小時完全離線的時間，你最想釐清什麼問題？"],
+["局面正在鬆動並進入新的循環。順勢接住偶然出現的契機，同時保持彈性——你無法控制風向，但可以調整風帆。","覺得卡在重複的劇本或時運不濟時，別急著對抗外部變數。檢查有哪些習慣正在把你拉回舊軌道。","把時間拉長到一年來看，眼前的起伏其實正推著你往哪裡走？"],
+["現在需要剝除情緒濾鏡，用清楚的事實與數據做出公平判斷。每個決定都有對應的代價與收穫，誠實面對即可。","可能感覺付出與回報不對等，或在內心為某件事找藉口。回到客觀立場，確認自己是否有忽略的責任。","如果今天你是局外顧問，會怎麼看待自己眼前的這個處境？"],
+["表面上的停滯不是浪費時間，而是一次必要的視角翻轉。放下「立刻就要有答案」的急迫感，你會看見原本沒注意的解法。","可能已經拖延太久，把「等待」變成了逃避行動的理由。如果舊方法確定行不通，就該準備鬆手換條路。","試著把現在最困擾你的事反過來想，會不會出現完全不同的解讀？"],
+["某個階段、角色或習慣已經完成任務。乾淨俐落地告別與騰出空間，才會迎來真正屬於下一章的曙光。","因為害怕改變而死抓著不再適合的關係、工作或信念不放。承認結束很困難，但拖延只會拉長消耗。","有哪一件已經過期的事情，今天終於可以安心放下、交給過去？"],
+["最好的結果往往不在極端，而在恰到好處的比例。把工作與休息、理性與感性重新調配成你能長期維持的節奏。","最近可能有過度透支、作息失衡或情緒兩極擺盪的傾向。微調今天的一件小習慣，慢慢拉回平衡點。","現在的你，在生活哪個面向用力過度，又在哪個面向投入太少？"],
+["檢視是什麼讓你反覆感到身不由己——手機通知、討好慣性、焦慮刷屏或短期刺激。一旦看見那條線是自己接上的，你就擁有拔掉它的自由。","好消息是，你已經開始厭倦舊有的束縛並準備抽離。給自己一點時間建立更健康的替代習慣。","哪一個看似無害的日常小慣性，其實正悄悄偷走你最寶貴的注意力？"],
+["某些原本以為穩固的假設突然動搖，雖然震撼，但同時清除了無法長久支撐的結構。讓過時的想法退場，真相才能落地。","可能正試圖硬撐一場已經無可避免的改變，或因為害怕衝突而壓住真正的問題。主動小幅調整，勝過被動崩塌。","如果舊方案不再可用，反而為你釋放了什麼新的自由與選擇？"],
+["經歷過混亂與疲憊後，平靜與信心正在回來。不必立刻要求完美復原，只要每天為自己保留一點透氣與靈感的空間。","容易感到理想太遠、動力低落或對結果失去信任。把目標縮小到今天就能完成的一小步，微光會慢慢累積。","此刻最讓你感到安心、並願意持續相信的方向是什麼？"],
+["視線暫時還不夠清晰，情緒容易放大想像中的擔憂。這段時間別急著在霧裡做重大承諾，先核對事實，靜待天亮。","迷霧正逐漸散去，原本困擾你的誤會或隱憂漸漸浮出檯面。勇敢說清楚疑問，能加速看清全貌。","現在讓你不安的事情裡，有多少是確定發生的事實，多少是腦中預演的劇本？"],
+["一切都攤在陽光下，清晰、直接且充滿正向動能。適合分享你的成果、坦誠表達感受，並好好享受努力帶來的溫暖回饋。","好運與機會其實仍在，只是被一時的疲累、比較心態或過度謙虛遮住了。允許自己簡單一點、開心一點。","今天有哪一件已經做得不錯的小事，值得你好好肯定自己？"],
+["你正聽見一個清楚的提醒：是時候整理過去的經驗，放下舊有的自我標籤，以更成熟的角度回應下一階段的邀請。","可能因為自我苛責或害怕失敗，遲遲不敢回應眼前的機會。寬恕過去的失誤，把教訓轉化為前進的養分。","如果過去這一年是一個章節，它最想教會你的一句話是什麼？"],
+["一個重要的循環順利收束。你已經把不同領域的經驗整合成自己的系統——先好好慶祝這個里程碑，再迎接全新的起點。","距離完成只差最後一哩路，卻可能因為鬆懈或猶豫而拖著沒有收尾。補上最後一個小步驟，就能安心翻頁。","有哪個專案或心願已經接近終點，值得你今天就為它畫上完整句號？"],
+["一個值得動手的新點子突然亮起。趁熱先做出最小原型，別讓它停在腦海裡。","想法很多卻遲遲沒有第一筆輸出，或熱情在出發前就冷卻。縮小範圍先啟動。","今天能用 15 分鐘做出哪一個最簡單的實驗？"],
+["你正站在熟悉的舒適區邊緣盤算下一步。展開視野，替自己選定值得投入的航道。","因過度求穩而縮回熟悉的框架，或計畫寫得太滿卻缺乏推進時間表。","眼前的選項裡，哪一條能讓三個月後的你更期待？"],
+["種子已經播下，準備迎來跨出小圈子的合作與曝光。保持耐心並持續觀察回應。","進度延遲或合作節奏對不上，提醒你先檢查溝通期待與資源配置。","哪些已經啟動的成果，現在可以分享給更多人看見？"],
+["一個值得紀念的小階段順利落地。好好停下來肯定團隊與自己，穩定基礎再往前。","小摩擦或計畫變動打亂慶祝心情，先回到「我們共同達成了什麼」。","這週有哪個進展值得你刻意停下來慶祝一下？"],
+["不同意見同時湧現，雖然吵雜卻充滿創造張力。把對立轉成彼此激盪的養分。","陷入無意義的爭辯或內耗，先退一步分清楚「誰對誰錯」與「要解決什麼」。","目前的摩擦裡，有沒有隱藏著你還沒聽見的好點子？"],
+["先前低調的累積終於獲得正向回饋與認可。大方接住這份肯定，它會帶動下一波勢能。","太在意掌聲與外部評價，反而讓動作變形。回到你原本想做的價值。","對於這次的成果，你最想感謝自己做對了哪一件事？"],
+["外部要求與挑戰同時壓來，此刻需要穩住你的核心邊界與優先順序，不必每件事都妥協。","防衛過度或體力透支，想想哪些戰場其實不需要親自上場。","哪一個原則是你現在最值得堅守、不輕易退讓的？"],
+["事情進入快速連動期，回覆、進度與靈感密集抵達。保持節奏俐落，趁勢收尾。","節奏過快導致漏掉細節或溝通誤會。先放慢半拍，確認每條訊息都有對齊。","這陣子密集的機會裡，哪兩項最值得你立刻優先回覆？"],
+["已經走了很遠，雖然有點疲憊但基礎比你想得更穩。稍微喘口氣，守好剩下的防線。","警覺過度、把自己繃太緊或拒絕協助。允許自己把部分重擔分出去。","哪些其實是過去的舊傷，讓你對現在過度防備？"],
+["一次扛下太多專案與期待，效率開始被稀釋。現在該練習刪除、委派與拒絕。","快到臨界點了，別再把「什麼都自己來」當成榮譽勳章，立刻挑一件事放下。","如果明天必須砍掉 30% 的待辦事項，你會先放掉哪幾項？"],
+["像初入專案的實習生一樣保持實驗精神。先動手摸索，在行動中修正方向。","容易三分鐘熱度或只有口號沒有輸出，先訂一個一週內可完成的微小目標。","哪一個新領域讓你感到單純好奇、想親自試玩看看？"],
+["能量充沛且行動果斷，適合攻堅卡關許久的任務。但加速時記得兼顧隊友節奏。","衝太快卻忽略規劃與他人感受，可能變成到處開戰場卻難以收尾。","此刻該踩油門突破，還是先看一眼儀表板再前進？"],
+["你擁有把想法變成氣氛與影響力的能力。自信表達立場，自然會吸引對頻的夥伴。","容易因比較心理而過度焦躁或急於控制節奏，先穩住自己的光芒。","你身上哪一種獨特風格，最能自然帶動周遭的人？"],
+["把零散的熱情整合成具影響力的長期計畫。你已能帶領全局並為結果負責。","可能變得獨斷或只顧大局而忽略眼前的小細節，記得多聽第一線的回饋。","如果想把現在的點子放大成一年的專案，第一步結構怎麼搭？"],
+["一份溫暖的連結、善意或靈感正緩緩注入生活。先接住這份感受，不必急著貼標籤。","情緒有些封閉或對好意有所防備，提醒自己不用一次交出全部，先留一道縫隙。","今天有哪個細微的善意或瞬間，讓你心裡微微暖了一下？"],
+["一對一的真誠交流正在建立。無論是愛情、友誼或夥伴，重點都在平等的傾聽與回應。","期待出現落差或彼此都沒把話說透。主動問一句「你真正擔心的是什麼？」。","這段關係裡，你覺得最自在、也最需要多花點心力傾聽的是哪裡？"],
+["和合拍的朋友聚在一起聊聊天、交換近況，能幫你快速充飽電並獲得意外啟發。","社交過度消耗精力，或感覺自己只在勉強配合群體氣氛。選少數真正懂你的人就好。","最近想找哪位老朋友喝杯咖啡、好好更新彼此的近況？"],
+["可能對日常例行公事感到提不起勁，容易忽略眼前其實正遞來的新可能。","停滯期即將結束，試著抬頭看一看周遭，哪怕只是換條路線走走也有新發現。","此刻的「無聊或疲憊」，是身體想休息，還是需要一點新鮮感？"],
+["允許自己為錯過的結果難過一下，但別忘了身後還有兩個完整未倒的杯子等著你。","準備走出低谷並原諒自己。把注意力慢慢轉回仍留在手中的珍貴事物。","這件事雖然沒照預期發展，但它同時幫你保留了什麼？"],
+["一段舊回憶、老歌曲或曾經單純的喜歡，此刻會帶給你意想不到的療癒與靈感。","過度沉溺過去而拒絕當下的改變。謝謝曾經的美好，然後帶著溫柔往前走。","小時候或幾年前最讓你忘記時間的喜歡，現在還能怎麼撿回來？"],
+["腦中同時浮現太多美好藍圖，讓人眼花撩亂卻遲遲無法落實。先篩出最真實的一個。","幻覺開始消退，終於看清哪些只是空想、哪些真的值得投入時間執行。","把所有修飾詞拿掉後，你最想要的核心生活畫面是什麼？"],
+["表面上樣樣不差，心裡卻知道某個階段已經不夠滋養你。勇敢起身走向更深的意義。","明知該離開某個消耗循環卻遲遲下不了決心，先承認自己值得更好的狀態。","有哪些「食之無味、棄之可惜」的安排，其實早已消耗你很久？"],
+["內心進入相當充實愉快的狀態。好好享受自己一路累積出的生活質感與自在感。","外在看似應有盡有，心裡卻仍有一點空虛。回到真正對你有意義的連結。","此刻已經擁有的五樣東西裡，最讓你由衷感謝的是哪一樣？"],
+["象徵情感、家庭或團隊的和諧共鳴。這份安心感來自彼此長期的付出與尊重。","關係中的細微裂痕或期待失衡需要被看見，坦誠對話勝過表面維持和平。","你心中「剛剛好的幸福日常」具體長什麼樣子？"],
+["保持細膩的感受力，今天可能會有一個觸動人心的對話、作品或小驚喜。","情緒容易被外界牽動或過度腦補，先區分「對方的情緒」與「我的責任」。","這陣子有沒有哪句話、哪首歌或哪個畫面，特別容易讓你產生共鳴？"],
+["順著內心真誠的感受去表達、去邀請或投入創作，溫柔也能帶來很強的行動力。","過度理想化或情緒起伏大，容易只承諾當下的感覺卻忽略後續實踐。","有什麼一直放在心底的感謝或心意，這週可以溫柔說出口？"],
+["你的傾聽與安定感對身邊的人很有力量。記得在照顧別人的同時，也守好自己的情感水杯。","共感過度導致情緒過載，今天先練習把耳朵收回來一點，好好安頓自己。","當你情緒滿溢時，哪一種獨處儀式最能讓你迅速恢復平靜？"],
+["即使外在起風浪，你依然能穩住情緒核心，用冷靜又富同理心的方式化解張力。","壓抑過多感受反而築起高牆，或陷入冷淡疏離。適度展現真實脆弱反而更靠近。","面對壓力時，什麼能幫你同時保有「同理心」與「冷靜判斷」？"],
+["一記劃破迷霧的清醒念頭！此刻非常適合做關鍵判斷、整理思緒與講清楚重點。","思緒雜亂或語言過度鋒利，先確認你的表達是在澄清問題還是宣洩情緒。","如果只准用一句話總結目前的困境，你會怎麼說？"],
+["理性與感性暫時打成平手，你選擇先蒙上眼保持現狀。這只是緩衝，別永遠逃避表態。","資訊過載導致分析癱瘓，就算只看 70% 的資訊，現在也該開始做決定了。","你其實是在等更多資料，還是在避免做出會讓自己不舒服的選擇？"],
+["某些事實讓人不好受，但直面它反而是傷口開始癒合的第一步。允許自己好好流完情緒。","反覆咀嚼舊的委屈卻不願鬆手，提醒自己：痛苦需要被承認，但不需要被續約。","承認哪一件不愉快的事實，反而能讓你立刻鬆一口氣？"],
+["大腦的記憶體已經滿了。現在最聰明的策略不是再撐一小時，而是關機睡一覺、徹底留白。","休息時腦袋仍在高速運轉，或被迫停擺卻感到焦慮。刻意安排真正的離線時段。","最近一次讓你覺得「腦袋真的安靜下來了」是什麼時候？"],
+["贏了嘴上辯論卻輸了關係與能量。問問自己：這場仗真的值得你繼續投入嗎？","放下對輸贏的執著，願意各自退一步，反而能把局面拉回健康的對話軌道。","在這件事上，「證明自己是對的」比「把事情解決」更重要嗎？"],
+["你正慢慢駛離風暴區，前往相對平靜的新環境。帶著學到的經驗前進，不必回頭檢討每個浪花。","雖然人離開了，心裡卻還拖著舊行李。試著給自己一個明確的轉換儀式。","接下來這段過渡期，有哪些舊焦慮其實不必跟著你上岸？"],
+["正面硬闖成本太高，試著換一套更聰明、低摩擦的切入方式，並妥善保護核心想法。","隱瞞或抄捷徑可能反過來製造新麻煩，回到透明與誠實往往更省心。","有沒有哪個卡住的目標，其實換個小技巧就能輕鬆繞過障礙？"],
+["你覺得動彈不得，但很多限制其實是自己設下的「應該」與「萬一」。先試著拿掉一條假設。","開始看見出路並準備解開繩索，即使還有一點不安，你已經可以走出第一步。","有哪些「我不可能做到」的想法，其實只是未經測試的猜測？"],
+["深夜大腦把最壞劇本放大了十倍。把擔憂寫到紙上，隔天早上再看，往往沒那麼可怕。","終於意識到大部分恐懼並未發生，願意求助、傾訴並把睡眠與平靜找回來。","現在最困擾你的擔憂，真正發生的機率其實是多少？"],
+["一個舊信念或低潮已經觸底，壞不到哪裡去了——因為天色馬上就要開始轉亮。","慢慢從挫敗中起身，你發現經歷過這次打擊後，自己的心理韌性比想像中強得多。","既然最糟的情況已經過去，接下來你打算用什麼新方式重來一次？"],
+["保持機靈與求證習慣，別輕信片面消息。今天非常適合查資料、筆記整理與提出好問題。","講話太快或容易八卦猜測，先停兩秒確認事實再開口。","眼前的資訊裡，哪一個假設最值得你再多查證一次？"],
+["邏輯清晰且切入極快，適合一口氣清掉拖延的難題。但提醒自己把語氣放柔和一點。","思考衝太快導致言詞傷人，或為了趕進度跳過必要的核對步驟。","怎麼樣在「講清楚重點」的同時，也保留對方的台階與感受？"],
+["你看事情一眼就能抓到本質，也懂得用清楚又優雅的界線保護時間與專注力。","過於冷漠或習慣用批判保護自己，不妨偶爾放下防備、多一點溫度。","哪一段讓你感到吃力的溝通，其實需要更清楚的邊界說明？"],
+["憑著清晰的原則與客觀視角，你完全有能力做出經得起檢驗的關鍵決策。","陷入過度算計或冷硬權威感，別忘了再精準的系統最終也是為了服務「人」。","在做這個決定時，客觀數據與你的價值判斷各佔了多少比重？"],
+["一個具體而實際的新機會、專案或好習慣種子正送到你手中。好好栽種，它會帶來長期回報。","好機會來得太匆忙或目前還沒準備好承接，先整理好現金流與精力。","今天有哪些看似微小、但一年後會產生複利的行動？"],
+["在工作、學習、生活與財務之間動態調整重心。保持節奏感，別把彈簧拉到斷裂。","排程過滿或財務分配失衡，是時候重新排序並砍掉低價值耗損。","目前哪兩件同時進行的事，需要重新分配你的時間比例？"],
+["把不同專長的人聚在一起，成果會遠超單打獨鬥。重視細節品質與彼此分工。","溝通不良或各自為政拖慢進度，先把標準、交付時間與角色重新講清楚。","這個計畫裡，哪一塊最適合交給更擅長的人一起完成？"],
+["建立安全墊與穩健儲備是聰明的做法，但也要小心因為太怕失去而不敢流動。","慢慢願意鬆開過度抓緊的資源，把錢或時間投資在真正能放大價值的領域。","你現在的謹慎是基於合理風險評估，還是單純害怕改變？"],
+["短暫的吃緊或孤立感讓你忽略了門後其實有燈光與支援。別獨自硬扛，適度開口尋求幫助。","最艱難的財務或信心低谷正開始回升，一點一滴重建安全感。","如果真的需要幫忙，有哪個人或資源其實隨時都在你身邊？"],
+["善意、知識與資源正處於健康循環之中。無論你是給予者還是接受者，記得維持平等尊重。","檢查關係或合作是否出現單向付出、失衡或暗藏條件的狀況。","最近哪一次「付出與回報」讓你感到最踏實平衡？"],
+["種子已經長出嫩芽，但離收成還需要一點時間。現在適合檢視方法、微調方向，而不是拔苗助長。","過度焦躁地想立刻看到成果，或在不對的田裡硬耗太久。客觀評估投入產出比。","回顧過去幾個月的投入，哪些已經開始展現複利跡象？"],
+["刻意練習與打磨手藝的黃金時期。重複看起來平淡，卻是把普通變成稀缺的必經之路。","陷入低價值的重複忙碌或完美主義卡死，確認你的努力有沒有對準核心能力。","哪一項值得長期累積的核心技能，今天可以安靜練習半小時？"],
+["靠自己穩穩累積出不錯的成果與生活品質。請大方享受這份獨立帶來的從容與自在。","過度忙碌而忘了享受成果，或把安全感完全綁在外部數字上。","現在的你，已經可以放心享受哪一部分靠努力換來的自由？"],
+["視野從短期收穫拉高到長期的穩定與價值累積。打造能經得起時間考驗的系統與生活結構。","提醒留意家庭、財務或長期合作中的潛在摩擦，提前把規則理順。","你想為五年後的自己，留下哪一份最穩固的資產或習慣？"],
+["帶著認真的學習態度把基礎功打穩。踏實執行每一個小步驟，就能把想法變成現實。","計畫很棒卻遲遲沒落實成具體行程或預算表，今天就先寫下第一步。","這週最值得你從頭學起、並立刻用上的一個實用技能是什麼？"],
+["雖然速度不算最快，但每一步都踩得很實。用可靠與一致的執行力去贏得長期信任。","過於墨守成規或拖延太久，適時加一點彈性才能接住眼前的新機會。","哪一個長期目標，只要維持每天穩穩推進 1% 就一定能抵達？"],
+["擅長把資源轉化成舒適有質感的日常環境。把時間與預算花在真正滋養身心的地方。","不小心把別人照顧得太好卻把自己排到最後，記得先穩住自己的健康與財務。","怎麼調整你每天的環境或行程，能讓生活既有效率又舒服？"],
+["你已具備成熟的商業、財務與資源配置思維。保持慷慨與穩重，長期價值自然向你靠攏。","過度追求數字成就而失去對生活的柔軟感受，定期校準「賺錢與成長是為了什麼」。","目前你擁有最好的資源是什麼，該怎麼配置才能創造雙贏？"]
+];
+
 const POS_HINT = {
   '現狀':'問題的核心，你目前所處的狀態', '挑戰':'橫在眼前的阻礙或需要面對的課題',
   '根基':'潛意識裡的深層原因與根源', '過去':'剛過去、正在淡出的影響',
@@ -3262,19 +3386,74 @@ const S = {
 // ═══════════════════════════════════════════════════════════════
 // UTILITY
 // ═══════════════════════════════════════════════════════════════
-// ── 牌面圖：Pamela Colman Smith 1910 年 Pam-A 原版（公有領域），cards/00.webp…77.webp，來源見 cards/SOURCES.md
+// ── 牌面圖：三套牌面，編號相同（00–77），來源見 cards/SOURCES.md
 // 逆位用 CSS 把圖轉 180°；圖片載入失敗時退回原本的表情符號
 function cardId(c){
   if (c && typeof c.id === 'number') return c.id;
   const d = c && DB.find(x => x.name === c.name);
   return d ? d.id : null;
 }
-function cardSrc(c){ const id = cardId(c); return id == null ? '' : 'cards/' + String(id).padStart(2,'0') + '.webp'; }
+// 牌面風格：oil 星光油畫／line 藍金線稿（AI 生成）／classic 1910 經典原版
+const DECKS = {
+  oil:     { label:'星光油畫', dir:'cards/oil/' },
+  line:    { label:'藍金線稿', dir:'cards/line/' },
+  classic: { label:'經典偉特', dir:'cards/' },
+  mix:     { label:'油畫＋經典', dir:'cards/oil/' },   // 大牌與牌背用油畫，小牌用經典
+};
+function getDeck(){
+  try { const d = localStorage.getItem('tarot_deck'); if (DECKS[d]) return d; } catch (_) {}
+  return 'mix';
+}
+let curDeck = getDeck();
+const isMat = id => curDeck === 'mix' && id >= 22;
+function deckFile(name, k = curDeck){ return DECKS[k === 'mix' && +name >= 22 ? 'classic' : k].dir + name + '.webp'; }
+function cardSrc(c){ const id = cardId(c); return id == null ? '' : deckFile(String(id).padStart(2,'0')); }
+function applyDeck(){
+  const root = document.documentElement;
+  root.dataset.deck = curDeck;
+  if (curDeck !== 'classic') root.style.setProperty('--deck-back', `url("${new URL(deckFile('back'), document.baseURI).href}")`);
+  document.querySelectorAll('.deck-pick').forEach(el => {
+    el.innerHTML = '<span>牌面風格</span>' + Object.entries(DECKS).map(([k,d]) =>
+      `<button class="deck-b${k===curDeck?' on':''}" aria-pressed="${k===curDeck}" onclick="setDeck('${k}')">${d.label}</button>`).join('');
+  });
+  // 已在畫面上的牌直接換圖，不必重抽
+  document.querySelectorAll('img.card-img[data-cid]').forEach(im => {
+    im.classList.toggle('mat', isMat(+im.dataset.cid));
+    im.src = cardSrc({ id: +im.dataset.cid });
+  });
+}
+function setDeck(k){
+  if (!DECKS[k] || k === curDeck) return;
+  curDeck = k;
+  try { localStorage.setItem('tarot_deck', k); } catch (_) {}
+  applyDeck(); cacheDeck();
+}
+// 背景下載目前這套牌，之後離線也能用（由 sw.js 存進牌面快取）；每套只做一次
+async function cacheDeck(){
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  const k = curDeck, flag = 'tarot_deck_cached_' + k;
+  try {
+    if (localStorage.getItem(flag)) return;
+    await sw.ready;
+    if (!sw.controller) return;
+    const names = Array.from({ length: 78 }, (_, i) => String(i).padStart(2,'0'));
+    if (k !== 'classic') names.push('back');
+    for (const n of names) { if (curDeck !== k) return; const r = await fetch(deckFile(n, k)); if (!r.ok) return; }
+    localStorage.setItem(flag, '1');
+  } catch (_) {}
+}
+// 當代訊號區塊：which = 'up' | 'rev'
+function modernHTML(c, which, withPrompt=true){
+  const m = MODERN[cardId(c)]; if (!m) return '';
+  return `<div class="mod-box"><div class="mod-h">當代訊號</div><div class="mod-t">${escHTML(m[which==='rev'?1:0])}</div>` +
+    (withPrompt ? `<div class="mod-h">想一想</div><div class="mod-t">${escHTML(m[2])}</div>` : '') + '</div>';
+}
 function cardImg(c, cls='', rev=false){
   const src = cardSrc(c);
   if (!src) return c.art || '🃏';
   const art = (c.art || '🃏').replace(/'/g, '');
-  return `<img class="card-img ${cls}${rev ? ' rev' : ''}" src="${src}" alt="${escHTML(c.name)}" decoding="async" onerror="this.outerHTML='${art}'">`;
+  return `<img class="card-img ${cls}${rev ? ' rev' : ''}${isMat(cardId(c)) ? ' mat' : ''}" data-cid="${cardId(c)}" src="${src}" alt="${escHTML(c.name)}" decoding="async" onerror="this.outerHTML='${art}'">`;
 }
 // 畫進 Canvas 用：先把牌面圖載好（失敗回傳 null，改畫表情符號）
 function loadCardImages(cards){
@@ -3286,7 +3465,8 @@ function loadCardImages(cards){
 function drawCardImage(x, im, X, Y, w, h, reversed){
   x.save();
   if (reversed) { x.translate(X + w/2, Y + h/2); x.rotate(Math.PI); x.translate(-(X + w/2), -(Y + h/2)); }
-  x.drawImage(im, X, Y, w, h);
+  const k = Math.min(w / im.width, h / im.height), dw = im.width * k, dh = im.height * k;
+  x.drawImage(im, X + (w - dw) / 2, Y + (h - dh) / 2, dw, dh);
   x.restore();
 }
 
@@ -3464,6 +3644,7 @@ function showDailyInterp() {
   document.getElementById('dInterpPos').textContent=c.reversed?'逆位 · Reversed':'正位 · Upright';
   document.getElementById('dInterpKw').innerHTML=c.kw.map(k=>`<span class="kw">${k}</span>`).join('');
   document.getElementById('dInterpTxt').textContent=c.reversed?c.rev:c.up;
+  document.getElementById('dModern').innerHTML=modernHTML(c,c.reversed?'rev':'up');
   document.getElementById('dInterpAdv').textContent=`元素：${c.el} · 行星/星座：${c.pl}`;
 
   const ip=document.getElementById('dailyIP');
@@ -3996,6 +4177,7 @@ function renderSpreadCards() {
       </div>
       <div class="si-body">
         <div class="si-text">${c.reversed?c.rev:c.up}</div>
+        ${modernHTML(c,c.reversed?'rev':'up')}
       </div>
     </div>`;
   });
@@ -5284,6 +5466,9 @@ function openCardModal(id){
   document.getElementById('mKw').innerHTML=(c.kw||[]).map(k=>`<span class="kw">${k}</span>`).join('');
   document.getElementById('mUp').textContent=c.up;
   document.getElementById('mRev').textContent=c.rev;
+  document.getElementById('mModUp').innerHTML=modernHTML(c,'up',false);
+  document.getElementById('mModRev').innerHTML=modernHTML(c,'rev',false);
+  document.getElementById('mAsk').textContent=MODERN[c.id]?.[2]||'—';
   document.getElementById('mSym').textContent=c.sym||'—';
   document.getElementById('mElem').textContent=`元素：${c.el||'—'}　行星/星座：${c.pl||'—'}`;
   document.getElementById('cardModal').classList.add('open');
@@ -5332,6 +5517,7 @@ window.onerror = function(msg, src, line, col, err) {
   console.error('Global error:', msg, 'line:', line, err);
 };
 
+try { applyDeck(); cacheDeck(); } catch(e) { console.error('deck error:', e); }
 try { migrateOldJournal(); } catch(e) { console.error('migrate error:', e); }
 try { initDaily(); } catch(e) { console.error('initDaily error:', e); }
 try { renderLib(); } catch(e) { console.error('renderLib error:', e); }

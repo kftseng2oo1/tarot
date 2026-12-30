@@ -2,10 +2,10 @@
 // Strategy: Network-First (HTML，離線時用快取/離線頁) + Cache-First (assets)
 // 更新 index.html 後請把 CACHE_NAME 的版本號 +1
 
-const CACHE_NAME = 'ai秘境塔羅-v9';
-// 牌面圖另存一個快取：App 更新時不刪，不必重新下載 78 張圖（約 2.7 MB）
+const CACHE_NAME = 'ai秘境塔羅-v10';
+// 牌面圖另存一個快取：App 更新時不刪，不必重新下載
+// 三套牌面共約 6.7 MB，只下載使用者選用的牌面（由 index.html 的 cacheDeck() 觸發）
 const CARD_CACHE = 'ai秘境塔羅-cards-v1';
-const CARD_URLS = Array.from({ length: 78 }, (_, i) => '/tarot/cards/' + String(i).padStart(2, '0') + '.webp');
 const PRECACHE_URLS = [
     "/tarot/index.html",
     "/tarot/sw.js",
@@ -27,12 +27,6 @@ self.addEventListener('install', event => {
       });
     }).then(() => self.skipWaiting())
   );
-  // 牌面圖在背景下載，不擋安裝；沒下載完的會在第一次顯示時補進快取
-  caches.open(CARD_CACHE).then(async cache => {
-    for (const u of CARD_URLS) {
-      if (!(await cache.match(u))) await cache.add(u).catch(() => {});
-    }
-  });
 });
 
 // Activate: clean old caches
