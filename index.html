@@ -773,8 +773,6 @@ html:not([data-deck=classic]) .md-img{width:210px;height:315px;}
 html:not([data-deck=classic]) .cb{background:var(--deck-back) center/cover;}
 html:not([data-deck=classic]) .cb>*{display:none;}
 @media(max-width:380px){html:not([data-deck=classic]) .cc-card{width:58px;height:87px;}}
-/* 混搭：經典小牌（3:5）放進 2:3 牌框，深藍襯底＋金線，不裁切原圖 */
-.card-img.mat{box-sizing:border-box;object-fit:contain;padding:4%;background:#0f1c36;border:1px solid rgba(214,184,122,.75);}
 .deck-pick{max-width:340px;margin-left:auto;margin-right:auto;}
 .deck-b{flex:1 1 calc(50% - 8px);}
 /* 當代訊號與提問 */
@@ -3398,15 +3396,14 @@ const DECKS = {
   oil:     { label:'星光油畫', dir:'cards/oil/' },
   line:    { label:'藍金線稿', dir:'cards/line/' },
   classic: { label:'經典偉特', dir:'cards/' },
-  mix:     { label:'油畫＋經典', dir:'cards/oil/' },   // 大牌與牌背用油畫，小牌用經典
+  mix:     { label:'油畫＋經典', dir:'cards/oil/' },   // 大牌與牌背用油畫，小牌為經典構圖的油畫版 cards/mix/22–77
 };
 function getDeck(){
   try { const d = localStorage.getItem('tarot_deck'); if (DECKS[d]) return d; } catch (_) {}
   return 'mix';
 }
 let curDeck = getDeck();
-const isMat = id => curDeck === 'mix' && id >= 22;
-function deckFile(name, k = curDeck){ return DECKS[k === 'mix' && +name >= 22 ? 'classic' : k].dir + name + '.webp'; }
+function deckFile(name, k = curDeck){ return (k === 'mix' && +name >= 22 ? 'cards/mix/' : DECKS[k].dir) + name + '.webp'; }
 function cardSrc(c){ const id = cardId(c); return id == null ? '' : deckFile(String(id).padStart(2,'0')); }
 function applyDeck(){
   const root = document.documentElement;
@@ -3417,10 +3414,7 @@ function applyDeck(){
       `<button class="deck-b${k===curDeck?' on':''}" aria-pressed="${k===curDeck}" onclick="setDeck('${k}')">${d.label}</button>`).join('');
   });
   // 已在畫面上的牌直接換圖，不必重抽
-  document.querySelectorAll('img.card-img[data-cid]').forEach(im => {
-    im.classList.toggle('mat', isMat(+im.dataset.cid));
-    im.src = cardSrc({ id: +im.dataset.cid });
-  });
+  document.querySelectorAll('img.card-img[data-cid]').forEach(im => { im.src = cardSrc({ id: +im.dataset.cid }); });
 }
 function setDeck(k){
   if (!DECKS[k] || k === curDeck) return;
@@ -3432,7 +3426,7 @@ function setDeck(k){
 async function cacheDeck(){
   const sw = navigator.serviceWorker;
   if (!sw) return;
-  const k = curDeck, flag = 'tarot_deck_cached_' + k;
+  const k = curDeck, flag = 'tarot_deck_cached_v2_' + k;
   try {
     if (localStorage.getItem(flag)) return;
     await sw.ready;
@@ -3453,7 +3447,7 @@ function cardImg(c, cls='', rev=false){
   const src = cardSrc(c);
   if (!src) return c.art || '🃏';
   const art = (c.art || '🃏').replace(/'/g, '');
-  return `<img class="card-img ${cls}${rev ? ' rev' : ''}${isMat(cardId(c)) ? ' mat' : ''}" data-cid="${cardId(c)}" src="${src}" alt="${escHTML(c.name)}" decoding="async" onerror="this.outerHTML='${art}'">`;
+  return `<img class="card-img ${cls}${rev ? ' rev' : ''}" data-cid="${cardId(c)}" src="${src}" alt="${escHTML(c.name)}" decoding="async" onerror="this.outerHTML='${art}'">`;
 }
 // 畫進 Canvas 用：先把牌面圖載好（失敗回傳 null，改畫表情符號）
 function loadCardImages(cards){

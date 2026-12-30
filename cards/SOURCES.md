@@ -88,3 +88,7 @@ Pamela Colman Smith 繪，Rider–Waite–Smith「Pam-A」版（1910），Wikime
 
 `oil/00.webp`～`77.webp`、`line/00.webp`～`77.webp` 與各自的 `back.webp`（牌背）：
 大阿爾克那與油畫版王牌由 AI 生成，其餘小牌與線稿牌背以程式繪製；構圖與象徵參考 1909 年傳統塔羅。編號與 `DB` 的 `id` 相同。
+
+## 油畫風經典小牌 `mix/`
+
+`mix/22.webp`～`77.webp`：以上方公有領域的 Pam-A 掃描為底，程式換上星空背景、重新調色並加上金框與中文牌名。
