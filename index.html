@@ -50,7 +50,9 @@ radial-gradient(1px 1px at 47% 28%,rgba(200,200,216,.4),transparent),
 radial-gradient(1px 1px at 77% 65%,rgba(255,255,255,.5),transparent);
 opacity:.85;}
 #particleCanvas{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.4;}
-.mb{position:fixed;inset:10px;z-index:2;pointer-events:none;border:1px solid rgba(201,168,76,.18);border-radius:3px;}
+.mb{position:fixed;inset:10px;z-index:2;pointer-events:none;border:1px solid rgba(201,168,76,.18);border-radius:3px;
+-webkit-mask-image:linear-gradient(90deg,#000 16px,transparent 26px,transparent calc(100% - 26px),#000 calc(100% - 16px));
+mask-image:linear-gradient(90deg,#000 16px,transparent 26px,transparent calc(100% - 26px),#000 calc(100% - 16px));}
 .mb::before{content:'';position:absolute;inset:5px;border:1px solid rgba(201,168,76,.08);border-radius:1px;}
 .corner{position:fixed;z-index:3;pointer-events:none;color:var(--gold);font-size:18px;opacity:.4;}
 .ctl{top:18px;left:18px} .ctr{top:18px;right:18px;transform:scaleX(-1)}
@@ -875,7 +877,7 @@ if(LITE)document.documentElement.classList.add('lite');
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.9</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v5.0</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -3129,6 +3131,7 @@ ${style.styleNote}
       return `${pos}${isTimeline?'【時間軸】':''}：${c.name}（${c.reversed?'逆位':'正位'}，${c.el}元素，${c.pl}）`;
     }).join('\n');
 
+    const nm = c => c.name + (c.reversed ? '（逆位）' : '');
     // ── 功能 5：牌與牌的對話 ──────────────────────────
     let cardDialogue = '';
     if (cards.length >= 2) {
@@ -3136,12 +3139,24 @@ ${style.styleNote}
       for (let i=0; i<Math.min(cards.length,4)-1; i++) {
         const a=cards[i], b=cards[i+1];
         const sameEl = a.el===b.el ? `（同為${a.el}元素，能量共鳴）` : `（${a.el}與${b.el}的對話）`;
-        pairs.push(`• ${a.name} ↔ ${b.name}${sameEl}`);
+        pairs.push(`• ${nm(a)} ↔ ${nm(b)}${sameEl}`);
       }
       cardDialogue = `\n【牌與牌的能量對話】\n${pairs.join('\n')}`;
     }
 
-    const catPrompt = catKey !== 'general' && wxInfo ? `
+    // 綜合／靈性／其他沒有對應的五行，改以牌面實際出現的元素為主軸
+    const neutral   = catInfo.wuxing === '中性';
+    const elCount   = ['火','水','風','土'].map(e => [e, cards.filter(c => c.el === e).length]);
+    const elPresent = elCount.filter(x => x[1]).map(x => `${x[0]} ${x[1]} 張`).join('、');
+    const elMissing = elCount.filter(x => !x[1]).map(x => x[0]).join('、');
+    const revCards  = cards.filter(c => c.reversed);
+    const revBlock  = revCards.length ? `
+【逆位牌義】
+${revCards.map(c => `${c.name}（逆位）：${c.rev}`).join('\n')}
+` : '';
+
+    const catPrompt = neutral ? (catKey === 'general' ? '' : `
+【問題主題】${catInfo.label}`) : wxInfo ? `
 【五行問題框架】
 此問題屬「${wxInfo.icon}${wxInfo.name}行」類型（${catInfo.label}）。
 核心本質：${wxInfo.nature}
@@ -3160,17 +3175,20 @@ ${catPrompt}
 ${timelineCards}
 
 【各牌當代訊號（供參考，請融入整體敘事，勿逐條照抄）】
-${cards.map((c,i)=>`${sp.pos[i]||''}・${c.name}：${MODERN[cardId(c)]?.[c.reversed?1:0]||''}`).join('\n')}
-${cardDialogue}
+${cards.map((c,i)=>`${sp.pos[i]||''}・${nm(c)}：${MODERN[cardId(c)]?.[c.reversed?1:0]||''}`).join('\n')}
+${revBlock}${cardDialogue}
 
 ${baseReport}
 ${fiveReport}
 
 根據以上多維度結構化分析，請提供（總計800字以內）：
 
-1. **五行能量故事**：以「${wxInfo?wxInfo.name+'行・'+wxInfo.theme:'能量'}」為主軸，將各牌位編織成連貫敘事，融入${moon.name}月相（${moon.energy}）與${solar.name}節氣的宇宙能量
+1. ${neutral ? `**元素能量故事**：以牌面實際出現的元素（${elPresent}）為主軸${elMissing ? `，可用白話點出這次沒有${elMissing}元素的牌` : ''}，` : `**五行能量故事**：以「${wxInfo.name}行・${wxInfo.theme}」為主軸，`}將各牌位編織成連貫敘事，融入${moon.name}月相（${moon.energy}）與${solar.name}節氣的宇宙能量
 2. **榮格深層洞見**：揭示最核心的心理層次訊息——什麼樣的內在模式正在被照見？
-${hasTimeline?'3. **時間軸解讀**：針對過去/現在/未來牌位，說明能量的演變軌跡與時間感\n4.':'3.'} **總結建議**：根據五行契合/失衡狀態與整體牌陣，給出 3 點具體可行的行動建議（全文只列這一組建議，不要另列其他步驟清單）
+${hasTimeline?'3. **時間軸解讀**：針對過去/現在/未來牌位，說明能量的演變軌跡與時間感\n4.':'3.'} **總結建議**：根據${neutral?'元素的多寡':'五行契合/失衡狀態'}與整體牌陣，給出 3 點具體可行的行動建議（全文只列這一組建議，不要另列其他步驟清單）
+${revCards.length ? `
+逆位規則：每個段落第一次提到${revCards.map(c=>`「${c.name}」`).join('')}時都要寫明「逆位」，並依上方逆位牌義解釋，不可當成正位，前後說法要一致。` : ''}
+用詞規則：以上資料的標題、分類名稱與分數只供你參考，不要寫進文章（上面要求的粗體段落標題照常保留）；句子要通順，讓一般人一讀就懂。
 
 ${style.styleNote}
 請用繁體中文回答。`;
