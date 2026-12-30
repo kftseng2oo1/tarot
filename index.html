@@ -780,6 +780,10 @@ html:not([data-deck=classic]) .cb>*{display:none;}
 .mod-h{font-size:15px;color:var(--gold-light);letter-spacing:.08em;margin-bottom:4px;}
 .mod-t{font-size:18px;line-height:1.75;color:var(--cream);}
 .mod-t+.mod-h{margin-top:12px;}
+/* iPhone 點到小於 16px 的欄位會自動放大畫面，所有欄位至少 16px */
+input,textarea,select{font-size:16px !important;}
+.speech-bar{flex-wrap:wrap;justify-content:center;}
+.speech-label{white-space:nowrap;}
 /* 解讀內文放大 */
 .it,.si-text,.md-txt,.ai-resp-body,.sy-b{font-size:18px;line-height:1.8;opacity:.95;}
 .si-title{font-size:17px;}
@@ -859,7 +863,7 @@ html:not([data-deck=classic]) .cb>*{display:none;}
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.1</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -4653,7 +4657,8 @@ function setStyle(style, type) {
       }
     });
   });
-  // 提示
+  // 提示（只在使用者手動切換時顯示，開啟 App 時不跳）
+  if (type === 'all') return;
   const st = READING_STYLES[style];
   showToast(`${st.icon} 已切換為「${st.label}」`);
 }
