@@ -268,7 +268,7 @@ animation:cardPop .55s cubic-bezier(.34,1.56,.64,1) both;}
 .cc-stack{position:relative;width:104px;height:144px;display:flex;align-items:center;justify-content:center;}
 .cc-stack .cc-card{position:absolute;margin:0;}
 /* 1 號牌內容靠上，2 號牌橫跨在下半部，兩張都看得到 */
-.cc-stack .cc-card:first-child{justify-content:flex-start;padding-top:12px;}
+.cc-stack .cc-card:first-child{justify-content:flex-start;}
 .cc-stack .cc-card:first-child .cc-art{font-size:18px;}
 .cc-stack .cc-card:first-child .cc-name{order:-1;margin-bottom:2px;}
 .cc-stack .cc-cross{transform:translateY(32px) rotate(90deg);background:linear-gradient(160deg,rgba(40,20,70,.96),rgba(15,8,32,.96));
@@ -784,6 +784,12 @@ html:not([data-deck=classic]) .cb>*{display:none;}
 input,textarea,select{font-size:16px !important;}
 .speech-bar{flex-wrap:wrap;justify-content:center;}
 .speech-label{white-space:nowrap;}
+/* AI 解讀清單 */
+.ai-point > div{font-size:18px;line-height:1.75;}
+.ai-num{font-size:18px;}
+.ai-heading{font-size:19px;letter-spacing:.06em;font-weight:600;margin:22px 0 10px;}
+.ai-bul{display:flex;gap:10px;margin:0 0 10px;}
+.ai-bul::before{content:'✦';color:var(--gold);font-size:11px;line-height:2.9;flex:none;}
 /* 解讀內文放大 */
 .it,.si-text,.md-txt,.ai-resp-body,.sy-b{font-size:18px;line-height:1.8;opacity:.95;}
 .si-title{font-size:17px;}
@@ -863,7 +869,7 @@ input,textarea,select{font-size:16px !important;}
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.1</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.2</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -3171,7 +3177,7 @@ ${fiveReport}
 
 1. **五行能量故事**：以「${wxInfo?wxInfo.name+'行・'+wxInfo.theme:'能量'}」為主軸，將各牌位編織成連貫敘事，融入${moon.name}月相（${moon.energy}）與${solar.name}節氣的宇宙能量
 2. **榮格深層洞見**：揭示最核心的心理層次訊息——什麼樣的內在模式正在被照見？
-${hasTimeline?'3. **時間軸解讀**：針對過去/現在/未來牌位，說明能量的演變軌跡與時間感\n4.':'3.'} **煉金步驟**：根據五行契合/失衡狀態，給出具體可行的行動建議
+${hasTimeline?'3. **時間軸解讀**：針對過去/現在/未來牌位，說明能量的演變軌跡與時間感\n4.':'3.'} **總結建議**：根據五行契合/失衡狀態與整體牌陣，給出 3 點具體可行的行動建議（全文只列這一組建議，不要另列其他步驟清單）
 
 ${style.styleNote}
 請用繁體中文回答。`;
@@ -4075,7 +4081,6 @@ function buildCelticLayout(cards, sp) {
   const cell=(i,extra='')=>{
     const c=cards[i]; if(!c) return '';
     return `<div class="cc-card has-img ${extra}" style="animation-delay:${i*0.1}s" title="${i+1}. ${sp.pos[i]}">
-      <span class="cc-n">${i+1}</span>
       ${cardImg(c,'cc-img',c.reversed)}
       <div class="cc-name">${c.name}${c.reversed?'↓':''}</div>
     </div>`;
@@ -4321,10 +4326,10 @@ function renderMarkdown(text) {
       closeParagraph();
       // 收集後續縮排內容
       let content = numBoldMatch[3] ? applyInline(numBoldMatch[3]) : '';
-      while (i+1 < lines.length && lines[i+1].trim() && !lines[i+1].match(/^\d+\.\s+/)) {
+      while (i+1 < lines.length && lines[i+1].trim() && !lines[i+1].match(/^\d+\.\s+/) && !lines[i+1].match(/^#{1,3}\s/)) {
         i++;
         if (!lines[i].trim()) break;
-        content += (content ? '<br>' : '') + applyInline(lines[i]);
+        content += (content ? '<br>' : '') + applyInline(lines[i].replace(/^\s*[-•]\s+/, '・'));
       }
       html += `<div class="ai-point">
         <span class="ai-num">${numBoldMatch[1]}</span>
@@ -4341,7 +4346,7 @@ function renderMarkdown(text) {
       while (i+1 < lines.length && lines[i+1].trim() && !lines[i+1].match(/^\d+\.\s+/) && !lines[i+1].match(/^#{1,3}\s/)) {
         i++;
         if (!lines[i].trim()) break;
-        content += '<br>' + applyInline(lines[i]);
+        content += '<br>' + applyInline(lines[i].replace(/^\s*[-•]\s+/, '・'));
       }
       html += `<div class="ai-point"><span class="ai-num">${numMatch[1]}</span><div>${content}</div></div>`;
       continue;
@@ -4351,6 +4356,14 @@ function renderMarkdown(text) {
     if (line.match(/^---+$/)) {
       closeParagraph();
       html += '<hr style="border:none;border-top:1px solid rgba(201,168,76,.15);margin:12px 0;">';
+      continue;
+    }
+
+    // 項目符號：- 內文
+    const bulMatch = line.match(/^\s*[-•*]\s+(.+)/);
+    if (bulMatch) {
+      closeParagraph();
+      html += `<div class="ai-bul"><div>${applyInline(bulMatch[1])}</div></div>`;
       continue;
     }
 
@@ -4534,7 +4547,7 @@ async function getAI(type) {
     const sm = S.spreadSummary;
     prompt += `\n\n【系統牌陣綜整（供參考，可補充或修正）】\n整體：${sm.verdict.title}（${sm.verdict.sub}）\n` +
       sm.syn.sections.map(x=>`- ${x.title}：${x.body.replace(/<[^>]+>/g,'')}`).join('\n') +
-      `\n請在解讀最後，以「總結建議」為標題，給出 3 點具體可行的建議。`;
+      `\n請以「總結建議」作為最後一節，只列一組 3 點建議，不要重複。`;
   }
 
   try {
