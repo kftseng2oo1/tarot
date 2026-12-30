@@ -639,12 +639,10 @@ font-family:'Cinzel',serif;font-size:10px;letter-spacing:.12em;color:var(--silve
 /* ── AUTO DETECT NOTIFICATION ── */
 .detect-notice{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
 border-radius:10px;margin:10px 0 0;border:1px solid;animation:fadeUp .4s ease;cursor:default;}
-.detect-notice.forced{background:rgba(138,80,200,.12);border-color:rgba(138,80,200,.5);}
 .detect-notice.suggested{background:rgba(201,168,76,.08);border-color:rgba(201,168,76,.35);}
 .dn-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
 .dn-body{flex:1;}
 .dn-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:3px;}
-.dn-title.forced{color:#c8a8ff;}
 .dn-title.suggested{color:var(--gold);}
 .dn-text{font-size:13px;color:var(--cream);opacity:.8;line-height:1.6;}
 .dn-override{font-family:'Cinzel',serif;font-size:10px;color:var(--silver);opacity:.5;
@@ -877,7 +875,7 @@ if(LITE)document.documentElement.classList.add('lite');
 <div id="app">
   <header>
     <div class="app-title">塔羅秘境</div>
-    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.8</div>
+    <div class="app-sub">Arcana · 神秘的智慧之書 · v4.9</div>
     <div class="divider">
       <div class="dl"></div><div class="ds">✦</div><div class="ds">⊕</div><div class="ds">✦</div><div class="dl"></div>
     </div>
@@ -1616,8 +1614,9 @@ const SUIT_COLORS = { wands:'#e06030', cups:'#4090c8', swords:'#a0c0e8', pentacl
 // TOPIC DETECTOR（牌陣主題自動偵測）
 // ═══════════════════════════════════════════════════════════════
 
-// 大阿爾克那強制覆蓋規則（優先級最高）
-const MAJOR_OVERRIDES = {
+// 大阿爾克那的主題傾向：只加分，不直接決定類型
+const MAJOR_TOPIC_POINTS = 2;   // 約等於一張同主題小牌
+const MAJOR_TOPICS = {
   // 情感流
   '戀人':      'love',
   '聖杯二':    'love',
@@ -2307,18 +2306,12 @@ class TopicDetector {
 
   detect() {
     const score = { love:0, invest:0, career:0, health:0, fertility:0, realestate:0, spiritual:0, general:0 };
-    let forced = null;   // 強制覆蓋結果
-    let forceCard = null;// 觸發強制的牌名
 
     for (const c of this.cards) {
       const name = c.name;
 
-      // 1. 大阿爾克那強制覆蓋（最高優先）
-      if (c.type === 'major' && MAJOR_OVERRIDES[name]) {
-        // 取得分最高的強制（多張大牌衝突時取最後一張，但保留所有加分）
-        forced = MAJOR_OVERRIDES[name];
-        forceCard = name;
-      }
+      // 1. 大阿爾克那主題加分
+      if (c.type === 'major' && MAJOR_TOPICS[name]) score[MAJOR_TOPICS[name]] += MAJOR_TOPIC_POINTS;
 
       // 2. 元素基礎加分
       if (c.el === '水') { score.love += 1; }
@@ -2347,15 +2340,14 @@ class TopicDetector {
 
     // 6. 關係牌陣問的就是感情；其他牌陣信心不足時不硬猜
     let reason = 'cards';
-    if (this.spreadKey === 'relationship') { forced = null; reason = 'spread'; }
-    else if (!forced && confidence < TOPIC_MIN_CONFIDENCE) reason = 'low';
+    if (this.spreadKey === 'relationship') reason = 'spread';
+    else if (confidence < TOPIC_MIN_CONFIDENCE) reason = 'low';
+    else if (this.cards.length === 1 && this.cards[0].type === 'major') reason = 'low';   // 單張大牌不足以定主題
 
     return {
       detected,
-      forced,
-      forceCard,
       reason,
-      final: reason === 'spread' ? 'love' : reason === 'low' ? 'general' : (forced || detected),
+      final: reason === 'spread' ? 'love' : reason === 'low' ? 'general' : detected,
       confidence: Math.min(confidence, 99),
       scores: score,
     };
@@ -2958,22 +2950,7 @@ function renderDetectNotice(result, userOverrode, qResult, sourceLabel) {
   const catInfo = CATEGORY_LOGIC[result.final] || CATEGORY_LOGIC.general;
   const wxInfo  = WUXING_CONFIG[catInfo.wuxing] || {};
 
-  if (result.forced) {
-    const overrideNote = userOverrode
-      ? `<span class="dn-override" onclick="revertAutoDetect('${result.final}')">↩ 使用自動偵測結果（${catInfo.label}）</span>`
-      : '';
-    area.innerHTML = `<div class="detect-notice forced">
-      <div class="dn-icon">⚜️</div>
-      <div class="dn-body">
-        <div class="dn-title forced">大阿爾克那定義範疇</div>
-        <div class="dn-text">「<strong>${result.forceCard}</strong>」出現，能量場強制標記為
-          <strong style="color:${wxInfo.color||'var(--gold)'};">${catInfo.icon} ${catInfo.label}</strong>
-          ${userOverrode ? '（已被手動覆蓋）' : '，五行分析已自動切換。'}
-        </div>
-        ${overrideNote}
-      </div>
-    </div>`;
-  } else {
+  {
     const confColor = result.confidence > 55 ? '#7ec87e' : result.confidence > 30 ? 'var(--gold)' : 'var(--silver)';
     const overrideNote = userOverrode
       ? `<span class="dn-override" onclick="revertAutoDetect('${result.final}')">↩ 使用建議類別（${catInfo.label}）</span>`
